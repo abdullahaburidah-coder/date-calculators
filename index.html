@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبات التاريخ والعمر — تحويل هجري ميلادي وحساب العمر بالهجري</title>
+<meta name="description" id="meta-description" content="تحويل التاريخ الهجري إلى ميلادي والعكس بتقويم أم القرى، حساب العمر بالهجري والميلادي، الفرق بين تاريخين، وكم باقي على رمضان والعيد. بدون تسجيل والنتيجة فوراً.">
+<style>
+  :root{
+    --navy:#0f2a43; --navy2:#163a5c; --teal:#0e7c7b; --teal-dark:#0a5f5e;
+    --bg:#f4f7f9; --card:#ffffff; --ink:#1c2b38; --muted:#5b6b78;
+    --line:#dde6ec; --result-bg:#eef6f6; --warn-bg:#fdf3e3; --warn-line:#e8c98a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", Tahoma, "Noto Kufi Arabic", "Noto Sans Arabic", Arial, sans-serif;
+    line-height:1.7; font-size:16px;
+  }
+  header{
+    background:linear-gradient(135deg, var(--navy), var(--navy2) 60%, var(--teal-dark));
+    color:#fff; padding:2.2rem 1rem 1.8rem; text-align:center;
+  }
+  header h1{margin:0 0 .4rem; font-size:1.9rem; line-height:1.35}
+  header p{margin:0 auto; max-width:44rem; color:#cfe0ec; font-size:1rem}
+  nav{
+    position:sticky; top:0; z-index:10; background:rgba(255,255,255,.96);
+    border-bottom:1px solid var(--line); padding:.55rem .8rem;
+    display:flex; flex-wrap:wrap; gap:.45rem; justify-content:center;
+  }
+  nav a{
+    color:var(--navy); text-decoration:none; font-size:.86rem; font-weight:600;
+    border:1px solid var(--line); border-radius:999px; padding:.18rem .75rem; background:#fff;
+  }
+  nav a:hover{border-color:var(--teal); color:var(--teal-dark)}
+  main{max-width:1080px; margin:0 auto; padding:1.4rem 1rem 2.5rem}
+  .section-title{font-size:1.35rem; color:var(--navy); margin:1.8rem 0 .9rem; border-inline-start:5px solid var(--teal); padding-inline-start:.6rem}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.1rem}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:1.15rem 1.2rem 1.25rem; box-shadow:0 1px 4px rgba(15,42,67,.06);
+    scroll-margin-top:4.2rem;
+  }
+  .card h3{margin:0 0 .2rem; font-size:1.12rem; color:var(--navy)}
+  .card .sub{font-size:.88rem; color:var(--muted); margin:0 0 .8rem}
+  .fields{display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:.7rem .8rem}
+  .fields.two{grid-template-columns:1fr 1fr}
+  .field{display:flex; flex-direction:column; gap:.22rem}
+  .field.full{grid-column:1 / -1}
+  label{font-size:.86rem; font-weight:600; color:var(--navy)}
+  input,select{
+    width:100%; padding:.5rem .6rem; font-size:1rem; color:var(--ink);
+    border:1px solid #c4d2dc; border-radius:9px; background:#fff;
+    font-family:inherit;
+  }
+  input:focus,select:focus{outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal)}
+  input[type=number]{direction:ltr; text-align:left}
+  .result{
+    margin-top:1rem; background:var(--result-bg); border:1px solid #cfe4e3;
+    border-radius:10px; padding:.7rem .85rem;
+  }
+  .result .row{display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.14rem 0}
+  .result .row + .row{border-top:1px dashed #cfe4e3}
+  .result .k{font-size:.9rem; color:var(--muted)}
+  .result .v{font-weight:700; color:var(--navy); text-align:end}
+  .result .big{font-size:1.15rem}
+  .note{font-size:.82rem; color:var(--muted); margin:.7rem 0 0}
+  .warn{
+    font-size:.84rem; background:var(--warn-bg); border:1px solid var(--warn-line);
+    border-radius:10px; padding:.55rem .8rem; margin-top:.8rem; color:#6d4a00;
+  }
+  .disclaimer{
+    margin-top:2.2rem; background:#fff; border:1px solid var(--line);
+    border-radius:var(--radius); padding:1.1rem 1.25rem; font-size:.92rem; color:var(--muted);
+  }
+  .disclaimer strong{color:var(--navy)}
+  footer{
+    text-align:center; padding:1.6rem 1rem 2.2rem; color:var(--muted); font-size:.9rem;
+    border-top:1px solid var(--line); background:#fff;
+  }
+  footer a{color:var(--teal-dark); font-weight:600}
+  [hidden]{display:none !important}
+  .lang-toggle{
+    color:#fff; background:var(--teal); border:1px solid var(--teal-dark);
+    border-radius:999px; padding:.18rem .9rem; font-size:.86rem; font-weight:700;
+    font-family:inherit; cursor:pointer;
+  }
+  .lang-toggle:hover{background:var(--teal-dark)}
+  @media (max-width:560px){
+    header h1{font-size:1.5rem}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 data-i18n="h1"></h1>
+  <p data-i18n="headerP"></p>
+</header>
+
+<nav id="main-nav">
+  <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language / تبديل اللغة">English</button>
+  <a href="#today" data-i18n="navToday"></a>
+  <a href="#h2g" data-i18n="navH2g"></a>
+  <a href="#g2h" data-i18n="navG2h"></a>
+  <a href="#age" data-i18n="navAge"></a>
+  <a href="#between" data-i18n="navBetween"></a>
+  <a href="#countdown" data-i18n="navCountdown"></a>
+</nav>
+
+<main>
+  <h2 class="section-title" data-i18n="secConvert"></h2>
+  <div class="grid">
+
+    <section class="card" id="today">
+      <h3 data-i18n="todayTitle"></h3>
+      <p class="sub" data-i18n="todaySub"></p>
+      <div class="result" id="today-result"></div>
+    </section>
+
+    <section class="card" id="h2g">
+      <h3 data-i18n="h2gTitle"></h3>
+      <p class="sub" data-i18n="h2gSub"></p>
+      <div class="fields">
+        <div class="field"><label for="h2g-day" data-i18n="day"></label><input type="number" id="h2g-day" min="1" max="30" inputmode="numeric"></div>
+        <div class="field"><label for="h2g-month" data-i18n="month"></label><select id="h2g-month"></select></div>
+        <div class="field"><label for="h2g-year" data-i18n="yearHijri"></label><input type="number" id="h2g-year" min="1" max="2000" inputmode="numeric"></div>
+      </div>
+      <div class="result" id="h2g-result"></div>
+    </section>
+
+    <section class="card" id="g2h">
+      <h3 data-i18n="g2hTitle"></h3>
+      <p class="sub" data-i18n="g2hSub"></p>
+      <div class="fields">
+        <div class="field"><label for="g2h-day" data-i18n="day"></label><input type="number" id="g2h-day" min="1" max="31" inputmode="numeric"></div>
+        <div class="field"><label for="g2h-month" data-i18n="month"></label><select id="g2h-month"></select></div>
+        <div class="field"><label for="g2h-year" data-i18n="yearGreg"></label><input type="number" id="g2h-year" min="622" max="3000" inputmode="numeric"></div>
+      </div>
+      <div class="result" id="g2h-result"></div>
+    </section>
+  </div>
+
+  <h2 class="section-title" data-i18n="secAge"></h2>
+  <div class="grid">
+
+    <section class="card" id="age">
+      <h3 data-i18n="ageTitle"></h3>
+      <p class="sub" data-i18n="ageSub"></p>
+      <div class="fields two">
+        <div class="field full"><label for="age-birth" data-i18n="birthDate"></label><input type="date" id="age-birth"></div>
+      </div>
+      <div class="result" id="age-result"></div>
+    </section>
+
+    <section class="card" id="between">
+      <h3 data-i18n="betweenTitle"></h3>
+      <p class="sub" data-i18n="betweenSub"></p>
+      <div class="fields two">
+        <div class="field"><label for="between-from" data-i18n="fromDate"></label><input type="date" id="between-from"></div>
+        <div class="field"><label for="between-to" data-i18n="toDate"></label><input type="date" id="between-to"></div>
+      </div>
+      <div class="result" id="between-result"></div>
+    </section>
+
+    <section class="card" id="countdown">
+      <h3 data-i18n="countdownTitle"></h3>
+      <p class="sub" data-i18n="countdownSub"></p>
+      <div class="result" id="countdown-result"></div>
+      <p class="warn" data-i18n="moonNote"></p>
+    </section>
+  </div>
+
+  <div class="disclaimer">
+    <strong data-i18n="disclaimerTitle"></strong>
+    <span data-i18n="disclaimerBody"></span>
+  </div>
+</main>
+
+<footer>
+  <p><span data-i18n="footerChannel"></span> <a id="footer-channel-link" href="https://www.youtube.com/@HikayatHistoryDaily" target="_blank" rel="noopener"></a></p>
+  <p><span data-i18n="footerMep"></span> <a href="https://abdullahaburidah-coder.github.io/mep-calculators/">MEP Calculators</a></p>
+</footer>
+
+<script>
+"use strict";
+/*CALC-START*/
+/* Pure date logic. Hijri = Umm al-Qura via Intl where available;
+   tabular (civil) algorithm only as fallback if Intl lacks the calendar. */
+var Calc = (function () {
+  var HIJRI_EPOCH_JDN = 1948440; /* 1 Muharram 1 AH, tabular civil epoch */
+  var intlFmt = null, intlOK = false;
+  try {
+    intlFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",
+      { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
+    intlOK = intlFmt.resolvedOptions().calendar === "islamic-umalqura";
+  } catch (e) { intlOK = false; }
+
+  function gregToJDN(y, m, d) {
+    var a = Math.floor((14 - m) / 12), y2 = y + 4800 - a, m2 = m + 12 * a - 3;
+    return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 +
+      Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+  }
+  function jdnToGreg(jdn) {
+    var a = jdn + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4);
+    var d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4);
+    var m = Math.floor((5 * e + 2) / 153);
+    return { y: 100 * b + d - 4800 + Math.floor(m / 10),
+             m: m + 3 - 12 * Math.floor(m / 10),
+             d: e - Math.floor((153 * m + 2) / 5) + 1 };
+  }
+  function isLeapGreg(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function gregMonthLength(y, m) {
+    return [31, isLeapGreg(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  }
+  function validGreg(y, m, d) {
+    return y >= 622 && y <= 3000 && m >= 1 && m <= 12 && d >= 1 && d <= gregMonthLength(y, m);
+  }
+  /* Tabular civil Hijri (fallback + search estimate only) */
+  function hijriToJDNTab(y, m, d) {
+    return d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 +
+      Math.floor((3 + 11 * y) / 30) + HIJRI_EPOCH_JDN - 1;
+  }
+  function jdnToHijriTab(jdn) {
+    var y = Math.floor((30 * (jdn - HIJRI_EPOCH_JDN)) / 10631) + 1;
+    var m = Math.min(12, Math.ceil((jdn - hijriToJDNTab(y, 1, 1) + 1) / 29.5));
+    if (m < 1) m = 1;
+    return { y: y, m: m, d: jdn - hijriToJDNTab(y, m, 1) + 1 };
+  }
+  function hijriFromJDN(jdn) {
+    if (!intlOK) return jdnToHijriTab(jdn);
+    var date = new Date((jdn - 2440588) * 86400000 + 43200000); /* noon UTC */
+    var parts = intlFmt.formatToParts(date), out = {};
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === "year") out.y = parseInt(parts[i].value, 10);
+      if (parts[i].type === "month") out.m = parseInt(parts[i].value, 10);
+      if (parts[i].type === "day") out.d = parseInt(parts[i].value, 10);
+    }
+    return out;
+  }
+  function cmpHijri(a, b) { return (a.y - b.y) || (a.m - b.m) || (a.d - b.d); }
+  /* Hijri -> JDN by binary search on the Intl Umm al-Qura mapping,
+     so results agree with Intl by construction. null = date does not exist. */
+  function hijriToJDN(y, m, d) {
+    if (!(y >= 1 && y <= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 30)) return null;
+    if (!intlOK) {
+      var len = (m % 2 === 1) ? 30 : (m === 12 && ((11 * y + 14) % 30) < 11 ? 30 : 29);
+      return d <= len ? hijriToJDNTab(y, m, d) : null;
+    }
+    var target = { y: y, m: m, d: d }, est = hijriToJDNTab(y, m, d);
+    var lo = est - 60, hi = est + 60, guard = 0;
+    while (cmpHijri(hijriFromJDN(lo), target) >= 0 && guard++ < 20) lo -= 120;
+    guard = 0;
+    while (cmpHijri(hijriFromJDN(hi), target) < 0 && guard++ < 20) hi += 120;
+    while (lo < hi) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (cmpHijri(hijriFromJDN(mid), target) < 0) lo = mid + 1; else hi = mid;
+    }
+    return cmpHijri(hijriFromJDN(lo), target) === 0 ? lo : null;
+  }
+  function hijriMonthLength(y, m) {
+    var start = hijriToJDN(y, m, 1);
+    var next = m === 12 ? hijriToJDN(y + 1, 1, 1) : hijriToJDN(y, m + 1, 1);
+    return next - start;
+  }
+  function gregToHijri(y, m, d) { return hijriFromJDN(gregToJDN(y, m, d)); }
+  function hijriToGreg(y, m, d) {
+    var jdn = hijriToJDN(y, m, d);
+    return jdn === null ? null : jdnToGreg(jdn);
+  }
+  /* Years/months/days between two same-calendar dates (from <= to). */
+  function ymdDiff(from, to, monthLength) {
+    var y = to.y - from.y, m = to.m - from.m, d = to.d - from.d;
+    if (d < 0) {
+      m -= 1;
+      var pm = to.m - 1, py = to.y;
+      if (pm < 1) { pm = 12; py -= 1; }
+      d += monthLength(py, pm);
+    }
+    if (m < 0) { m += 12; y -= 1; }
+    return { y: y, m: m, d: d };
+  }
+  function age(birthGreg, todayJDN) {
+    var birthJDN = gregToJDN(birthGreg.y, birthGreg.m, birthGreg.d);
+    var todayGreg = jdnToGreg(todayJDN);
+    var birthHijri = hijriFromJDN(birthJDN), todayHijri = hijriFromJDN(todayJDN);
+    return {
+      birthJDN: birthJDN, birthHijri: birthHijri,
+      greg: ymdDiff(birthGreg, todayGreg, gregMonthLength),
+      hijri: ymdDiff(birthHijri, todayHijri, hijriMonthLength),
+      totalDays: todayJDN - birthJDN
+    };
+  }
+  function nextGregBirthday(birth, todayJDN) {
+    var ty = jdnToGreg(todayJDN).y;
+    for (var y = ty; y <= ty + 1; y++) {
+      var d = Math.min(birth.d, gregMonthLength(y, birth.m));
+      var jdn = gregToJDN(y, birth.m, d);
+      if (jdn >= todayJDN) return { date: { y: y, m: birth.m, d: d }, jdn: jdn, days: jdn - todayJDN };
+    }
+  }
+  function nextHijriBirthday(birthHijri, todayJDN) {
+    var ty = hijriFromJDN(todayJDN).y;
+    for (var y = ty; y <= ty + 1; y++) {
+      var d = Math.min(birthHijri.d, hijriMonthLength(y, birthHijri.m));
+      var jdn = hijriToJDN(y, birthHijri.m, d);
+      if (jdn !== null && jdn >= todayJDN)
+        return { date: { y: y, m: birthHijri.m, d: d }, jdn: jdn, days: jdn - todayJDN };
+    }
+  }
+  var EVENTS = [
+    { key: "ramadan", m: 9, d: 1 },
+    { key: "fitr", m: 10, d: 1 },
+    { key: "adha", m: 12, d: 10 }
+  ];
+  function countdown(todayJDN) {
+    var ty = hijriFromJDN(todayJDN).y;
+    return EVENTS.map(function (ev) {
+      for (var y = ty; y <= ty + 1; y++) {
+        var jdn = hijriToJDN(y, ev.m, ev.d);
+        if (jdn !== null && jdn >= todayJDN)
+          return { key: ev.key, hijri: { y: y, m: ev.m, d: ev.d },
+                   greg: jdnToGreg(jdn), jdn: jdn, days: jdn - todayJDN };
+      }
+    }).sort(function (a, b) { return a.days - b.days; });
+  }
+  function weekdayOfJDN(jdn) { return ((jdn + 1) % 7 + 7) % 7; } /* 0=Sunday */
+  return {
+    intlOK: intlOK, gregToJDN: gregToJDN, jdnToGreg: jdnToGreg,
+    validGreg: validGreg, gregMonthLength: gregMonthLength,
+    hijriFromJDN: hijriFromJDN, hijriToJDN: hijriToJDN,
+    hijriMonthLength: hijriMonthLength, gregToHijri: gregToHijri,
+    hijriToGreg: hijriToGreg, ymdDiff: ymdDiff, age: age,
+    nextGregBirthday: nextGregBirthday, nextHijriBirthday: nextHijriBirthday,
+    countdown: countdown, weekdayOfJDN: weekdayOfJDN
+  };
+})();
+/*CALC-END*/
+
+/* ---------- UI / i18n ---------- */
+var STR = {
+  ar: {
+    title: "حاسبات التاريخ والعمر — تحويل هجري ميلادي وحساب العمر بالهجري",
+    meta: "تحويل التاريخ الهجري إلى ميلادي والعكس بتقويم أم القرى، حساب العمر بالهجري والميلادي، الفرق بين تاريخين، وكم باقي على رمضان والعيد. بدون تسجيل والنتيجة فوراً.",
+    h1: "حاسبات التاريخ والعمر",
+    headerP: "تحويل بين الهجري والميلادي بتقويم أم القرى، حساب عمرك بالتقويمين، وكم باقي على رمضان والعيد. بدون تسجيل، والنتيجة تظهر فوراً.",
+    navToday: "تاريخ اليوم", navH2g: "هجري إلى ميلادي", navG2h: "ميلادي إلى هجري",
+    navAge: "حساب العمر", navBetween: "الفرق بين تاريخين", navCountdown: "رمضان والعيد",
+    secConvert: "التحويل بين الهجري والميلادي", secAge: "العمر والمناسبات",
+    todayTitle: "تاريخ اليوم", todaySub: "اليوم بالتقويمين الميلادي والهجري (أم القرى).",
+    h2gTitle: "تحويل التاريخ الهجري إلى ميلادي", h2gSub: "أدخل التاريخ الهجري ويظهر مقابله الميلادي فوراً.",
+    g2hTitle: "تحويل التاريخ الميلادي إلى هجري", g2hSub: "أدخل التاريخ الميلادي ويظهر مقابله الهجري فوراً.",
+    ageTitle: "حساب العمر بالهجري والميلادي", ageSub: "أدخل تاريخ ميلادك الميلادي، وعمرك يظهر بالتقويمين مع موعد عيد ميلادك القادم.",
+    betweenTitle: "الفرق بين تاريخين", betweenSub: "كم يوماً وأسبوعاً بين تاريخين ميلاديين، مع مقابلهما الهجري.",
+    countdownTitle: "كم باقي على رمضان والعيد؟", countdownSub: "الأيام المتبقية حتى رمضان وعيد الفطر وعيد الأضحى بتقويم أم القرى.",
+    day: "اليوم", month: "الشهر", yearHijri: "السنة الهجرية", yearGreg: "السنة الميلادية",
+    birthDate: "تاريخ الميلاد (ميلادي)", fromDate: "من تاريخ", toDate: "إلى تاريخ",
+    gregorian: "الميلادي", hijri: "الهجري", weekday: "يوم الأسبوع",
+    ageGreg: "العمر بالميلادي", ageHijri: "العمر بالهجري",
+    birthHijri: "ميلادك بالهجري", totalDays: "مجموع أيام العمر",
+    nextBirthdayGreg: "عيد ميلادك القادم (ميلادي)", nextBirthdayHijri: "عيد ميلادك القادم (هجري)",
+    inDays: "بعد {n} يوم", todayIs: "اليوم!", daysUnit: "يوم",
+    diffDays: "الفرق بالأيام", diffWeeks: "الفرق بالأسابيع",
+    weeksAndDays: "{w} أسبوع و{d} يوم",
+    ramadan: "رمضان", fitr: "عيد الفطر", adha: "عيد الأضحى",
+    moonNote: "تنبيه: مواعيد رمضان والعيد الفعلية تعتمد على رؤية الهلال والإعلان الرسمي، وقد تختلف بيوم واحد عن تقويم أم القرى.",
+    disclaimerTitle: "ملاحظة: ",
+    disclaimerBody: "التواريخ الهجرية هنا بتقويم أم القرى المعتمد في السعودية، وقد تختلف بيوم واحد عن رؤية الهلال المحلية في بلدان أخرى. مواعيد رمضان والعيد الرسمية تُعلن من الجهات المختصة.",
+    footerChannel: "من قناة", footerMep: "حاسبات هندسية للمهندسين:",
+    channelName: "حكايات من التاريخ على يوتيوب",
+    invalidHijri: "هذا التاريخ الهجري غير موجود (الشهر أقصر من ذلك)، تحقق من اليوم والشهر.",
+    invalidGreg: "هذا التاريخ الميلادي غير صحيح، تحقق من اليوم والشهر والسنة.",
+    invalidBirth: "أدخل تاريخ ميلاد صحيحاً في الماضي.",
+    invalidBetween: "أدخل تاريخين صحيحين.",
+    years: "سنة", months: "شهر", days: "يوم",
+    ah: "هـ",
+    hijriMonths: ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"],
+    gregMonths: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+    weekdays: ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]
+  },
+  en: {
+    title: "Hijri–Gregorian Date & Age Calculators — Convert Dates, Age in Hijri",
+    meta: "Convert Hijri to Gregorian dates and back (Umm al-Qura calendar), calculate your age in both calendars, days between dates, and days until Ramadan and Eid. No sign-up, instant results.",
+    h1: "Date & Age Calculators",
+    headerP: "Convert between Hijri and Gregorian dates (Umm al-Qura calendar), find your age in both calendars, and count the days to Ramadan and Eid. No sign-up, instant results.",
+    navToday: "Today", navH2g: "Hijri to Gregorian", navG2h: "Gregorian to Hijri",
+    navAge: "Age calculator", navBetween: "Days between", navCountdown: "Ramadan & Eid",
+    secConvert: "Hijri ⇄ Gregorian conversion", secAge: "Age & occasions",
+    todayTitle: "Today's date", todaySub: "Today in both the Gregorian and Hijri (Umm al-Qura) calendars.",
+    h2gTitle: "Hijri to Gregorian converter", h2gSub: "Enter a Hijri date and see its Gregorian equivalent instantly.",
+    g2hTitle: "Gregorian to Hijri converter", g2hSub: "Enter a Gregorian date and see its Hijri equivalent instantly.",
+    ageTitle: "Age in Hijri and Gregorian years", ageSub: "Enter your Gregorian birth date to see your age in both calendars and your next birthday.",
+    betweenTitle: "Days between two dates", betweenSub: "Days and weeks between two Gregorian dates, with their Hijri equivalents.",
+    countdownTitle: "Days until Ramadan & Eid", countdownSub: "Days remaining until Ramadan, Eid al-Fitr and Eid al-Adha by the Umm al-Qura calendar.",
+    day: "Day", month: "Month", yearHijri: "Hijri year", yearGreg: "Gregorian year",
+    birthDate: "Birth date (Gregorian)", fromDate: "From", toDate: "To",
+    gregorian: "Gregorian", hijri: "Hijri", weekday: "Day of week",
+    ageGreg: "Age (Gregorian)", ageHijri: "Age (Hijri)",
+    birthHijri: "Your birth date in Hijri", totalDays: "Total days lived",
+    nextBirthdayGreg: "Next birthday (Gregorian)", nextBirthdayHijri: "Next birthday (Hijri)",
+    inDays: "in {n} days", todayIs: "Today!", daysUnit: "days",
+    diffDays: "Difference in days", diffWeeks: "Difference in weeks",
+    weeksAndDays: "{w} weeks and {d} days",
+    ramadan: "Ramadan", fitr: "Eid al-Fitr", adha: "Eid al-Adha",
+    moonNote: "Note: actual Ramadan and Eid dates depend on moon sighting and official announcement, and may differ by one day from the Umm al-Qura calendar.",
+    disclaimerTitle: "Note: ",
+    disclaimerBody: "Hijri dates here follow the Umm al-Qura calendar used in Saudi Arabia and may differ by one day from local moon sighting elsewhere. Official Ramadan and Eid dates are announced by the relevant authorities.",
+    footerChannel: "From the", footerMep: "Engineering calculators:",
+    channelName: "Tales from History channel on YouTube",
+    invalidHijri: "That Hijri date does not exist (the month is shorter than that) — check the day and month.",
+    invalidGreg: "That Gregorian date is not valid — check the day, month and year.",
+    invalidBirth: "Enter a valid birth date in the past.",
+    invalidBetween: "Enter two valid dates.",
+    years: "years", months: "months", days: "days",
+    ah: "AH",
+    hijriMonths: ["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qa'dah","Dhu al-Hijjah"],
+    gregMonths: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+    weekdays: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
+  }
+};
+
+var lang = "ar";
+function t(key) { return STR[lang][key]; }
+function fmtGreg(g) { return g.d + " " + t("gregMonths")[g.m - 1] + " " + g.y; }
+function fmtHijri(h) { return h.d + " " + t("hijriMonths")[h.m - 1] + " " + h.y + " " + t("ah"); }
+function fmtYMD(v) { return v.y + " " + t("years") + ", " + v.m + " " + t("months") + ", " + v.d + " " + t("days"); }
+function row(k, v, big) {
+  return '<div class="row"><span class="k">' + k + '</span><span class="v' + (big ? " big" : "") + '">' + v + "</span></div>";
+}
+function todayJDN() {
+  var now = new Date();
+  return Calc.gregToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
+function $(id) { return document.getElementById(id); }
+function intVal(id) { var v = parseInt($(id).value, 10); return isNaN(v) ? null : v; }
+function parseDateInput(id) {
+  var v = $(id).value;
+  if (!v) return null;
+  var p = v.split("-");
+  if (p.length !== 3) return null;
+  var g = { y: +p[0], m: +p[1], d: +p[2] };
+  return Calc.validGreg(g.y, g.m, g.d) ? g : null;
+}
+
+function renderToday() {
+  var jdn = todayJDN(), g = Calc.jdnToGreg(jdn), h = Calc.hijriFromJDN(jdn);
+  $("today-result").innerHTML =
+    row(t("gregorian"), fmtGreg(g), true) +
+    row(t("hijri"), fmtHijri(h), true) +
+    row(t("weekday"), t("weekdays")[Calc.weekdayOfJDN(jdn)]);
+}
+function renderH2G() {
+  var d = intVal("h2g-day"), m = intVal("h2g-month"), y = intVal("h2g-year"), el = $("h2g-result");
+  var g = (d && m && y) ? Calc.hijriToGreg(y, m, d) : null;
+  if (!g) { el.innerHTML = row("", t("invalidHijri")); return; }
+  var jdn = Calc.gregToJDN(g.y, g.m, g.d);
+  el.innerHTML = row(t("gregorian"), fmtGreg(g), true) +
+    row(t("weekday"), t("weekdays")[Calc.weekdayOfJDN(jdn)]);
+}
+function renderG2H() {
+  var d = intVal("g2h-day"), m = intVal("g2h-month"), y = intVal("g2h-year"), el = $("g2h-result");
+  if (!(d && m && y && Calc.validGreg(y, m, d))) { el.innerHTML = row("", t("invalidGreg")); return; }
+  var h = Calc.gregToHijri(y, m, d), jdn = Calc.gregToJDN(y, m, d);
+  el.innerHTML = row(t("hijri"), fmtHijri(h), true) +
+    row(t("weekday"), t("weekdays")[Calc.weekdayOfJDN(jdn)]);
+}
+function renderAge() {
+  var el = $("age-result"), birth = parseDateInput("age-birth"), jdn = todayJDN();
+  if (!birth || Calc.gregToJDN(birth.y, birth.m, birth.d) > jdn) {
+    el.innerHTML = row("", t("invalidBirth")); return;
+  }
+  var a = Calc.age(birth, jdn);
+  var nbG = Calc.nextGregBirthday(birth, jdn);
+  var nbH = Calc.nextHijriBirthday(a.birthHijri, jdn);
+  function when(days) { return days === 0 ? t("todayIs") : t("inDays").replace("{n}", days); }
+  el.innerHTML =
+    row(t("ageGreg"), fmtYMD(a.greg), true) +
+    row(t("ageHijri"), fmtYMD(a.hijri), true) +
+    row(t("birthHijri"), fmtHijri(a.birthHijri)) +
+    row(t("totalDays"), a.totalDays.toLocaleString("en-US") + " " + t("daysUnit")) +
+    row(t("nextBirthdayGreg"), fmtGreg(nbG.date) + " (" + when(nbG.days) + ")") +
+    row(t("nextBirthdayHijri"), fmtHijri(nbH.date) + " (" + when(nbH.days) + ")");
+}
+function renderBetween() {
+  var el = $("between-result"), from = parseDateInput("between-from"), to = parseDateInput("between-to");
+  if (!from || !to) { el.innerHTML = row("", t("invalidBetween")); return; }
+  var diff = Math.abs(Calc.gregToJDN(to.y, to.m, to.d) - Calc.gregToJDN(from.y, from.m, from.d));
+  el.innerHTML =
+    row(t("diffDays"), diff.toLocaleString("en-US") + " " + t("daysUnit"), true) +
+    row(t("diffWeeks"), t("weeksAndDays").replace("{w}", Math.floor(diff / 7)).replace("{d}", diff % 7)) +
+    row(t("fromDate") + " — " + t("hijri"), fmtHijri(Calc.gregToHijri(from.y, from.m, from.d))) +
+    row(t("toDate") + " — " + t("hijri"), fmtHijri(Calc.gregToHijri(to.y, to.m, to.d)));
+}
+function renderCountdown() {
+  var events = Calc.countdown(todayJDN());
+  $("countdown-result").innerHTML = events.map(function (ev) {
+    var when = ev.days === 0 ? t("todayIs") : t("inDays").replace("{n}", ev.days);
+    return row(t(ev.key), fmtHijri(ev.hijri) + " · " + fmtGreg(ev.greg) + " (" + when + ")");
+  }).join("");
+}
+function renderAll() {
+  renderToday(); renderH2G(); renderG2H(); renderAge(); renderBetween(); renderCountdown();
+}
+function fillMonthSelect(id, names) {
+  var sel = $(id), cur = sel.value;
+  sel.innerHTML = names.map(function (name, i) {
+    return '<option value="' + (i + 1) + '">' + name + "</option>";
+  }).join("");
+  if (cur) sel.value = cur;
+}
+function applyLang(newLang, save) {
+  lang = newLang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("title");
+  $("meta-description").setAttribute("content", t("meta"));
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  $("lang-toggle").textContent = lang === "ar" ? "English" : "العربية";
+  fillMonthSelect("h2g-month", t("hijriMonths"));
+  fillMonthSelect("g2h-month", t("gregMonths"));
+  var link = $("footer-channel-link");
+  link.textContent = t("channelName");
+  link.href = lang === "ar" ? "https://www.youtube.com/@HikayatHistoryDaily"
+                            : "https://www.youtube.com/@TalesFromHistoryDaily";
+  if (save) {
+    try { localStorage.setItem("date-calculators-lang", lang); } catch (e) {}
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set("lang", lang);
+      window.history.replaceState(null, "", url);
+    } catch (e) {}
+  }
+  renderAll();
+}
+
+(function init() {
+  var jdn = todayJDN(), g = Calc.jdnToGreg(jdn), h = Calc.hijriFromJDN(jdn);
+  $("h2g-day").value = h.d; $("h2g-year").value = h.y;
+  $("g2h-day").value = g.d; $("g2h-year").value = g.y;
+  function iso(date) {
+    return date.y + "-" + String(date.m).padStart(2, "0") + "-" + String(date.d).padStart(2, "0");
+  }
+  $("between-from").value = iso(g);
+  $("between-to").value = iso(Calc.jdnToGreg(jdn + 30));
+  /* Month selects need options before values can stick; applyLang fills them,
+     then set the month values and re-render. */
+  var initial = "ar";
+  try {
+    var q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "en" || q === "ar") initial = q;
+    else {
+      var saved = localStorage.getItem("date-calculators-lang");
+      if (saved === "en" || saved === "ar") initial = saved;
+    }
+  } catch (e) {}
+  applyLang(initial, false);
+  $("h2g-month").value = h.m;
+  $("g2h-month").value = g.m;
+  renderAll();
+  ["h2g-day","h2g-month","h2g-year","g2h-day","g2h-month","g2h-year",
+   "age-birth","between-from","between-to"].forEach(function (id) {
+    $(id).addEventListener("input", renderAll);
+    $(id).addEventListener("change", renderAll);
+  });
+  $("lang-toggle").addEventListener("click", function () {
+    applyLang(lang === "ar" ? "en" : "ar", true);
+  });
+})();
+</script>
+</body>
+</html>
